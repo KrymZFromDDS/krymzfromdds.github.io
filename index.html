@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Audio Test Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-random"></i> Random Audio Test Generator</h1>
+            <p class="subtitle">Tạo bài kiểm tra ngẫu nhiên từ audio T1S1.m4a</p>
+        </header>
+
+        <main>
+            <div class="app-container">
+                <!-- Configuration Panel -->
+                <section class="config-panel">
+                    <h2><i class="fas fa-sliders-h"></i> Cấu hình bài test</h2>
+                    
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="test-type">
+                                <i class="fas fa-question-circle"></i> Loại bài test:
+                            </label>
+                            <select id="test-type">
+                                <option value="identification">Nhận diện audio</option>
+                                <option value="sequence">Sắp xếp trình tự</option>
+                                <option value="gap-filling">Điền vào chỗ trống</option>
+                                <option value="matching">Ghép cặp</option>
+                            </select>
+                        </div>
+                        
+                        <div class="config-item">
+                            <label for="num-parts">
+                                <i class="fas fa-cut"></i> Số phần cắt:
+                            </label>
+                            <input type="range" id="num-parts" min="2" max="10" value="5">
+                            <span id="parts-value">5</span>
+                        </div>
+                        
+                        <div class="config-item">
+                            <label for="part-duration">
+                                <i class="fas fa-clock"></i> Độ dài mỗi phần (giây):
+                            </label>
+                            <input type="range" id="part-duration" min="3" max="15" value="8">
+                            <span id="duration-value">8s</span>
+                        </div>
+                        
+                        <div class="config-item">
+                            <label for="num-questions">
+                                <i class="fas fa-list-ol"></i> Số câu hỏi:
+                            </label>
+                            <input type="range" id="num-questions" min="3" max="15" value="10">
+                            <span id="questions-value">10</span>
+                        </div>
+                    </div>
+                    
+                    <div class="audio-source">
+                        <h3><i class="fas fa-folder-open"></i> Nguồn audio</h3>
+                        <div class="audio-info">
+                            <p><strong>Folder:</strong> T1S1 Audio Files</p>
+                            <p><strong>Định dạng:</strong> M4A (T1S1.m4a)</p>
+                            <p><strong>Trạng thái:</strong> <span id="audio-status" class="status-ready">Sẵn sàng xử lý</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="generate-btn" class="btn-primary">
+                            <i class="fas fa-play-circle"></i> Tạo bài test
+                        </button>
+                        <button id="reset-btn" class="btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button id="download-btn" class="btn-success" disabled>
+                            <i class="fas fa-download"></i> Tải về
+                        </button>
+                    </div>
+                </section>
+                
+                <!-- Test Display -->
+                <section class="test-display">
+                    <h2><i class="fas fa-file-alt"></i> Bài test của bạn</h2>
+                    
+                    <div class="test-info">
+                        <div class="test-meta">
+                            <p><i class="fas fa-id-card"></i> <strong>Mã bài test:</strong> <span id="test-id">--</span></p>
+                            <p><i class="fas fa-calendar-alt"></i> <strong>Ngày tạo:</strong> <span id="test-date">--</span></p>
+                            <p><i class="fas fa-question"></i> <strong>Số câu:</strong> <span id="test-questions">--</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="test-container">
+                        <div id="questions-container">
+                            <div class="empty-state">
+                                <i class="fas fa-headphones-alt"></i>
+                                <h3>Chưa có bài test nào</h3>
+                                <p>Nhấn "Tạo bài test" để bắt đầu tạo bài kiểm tra ngẫu nhiên từ audio</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="audio-player-container">
+                        <h3><i class="fas fa-music"></i> Audio Player</h3>
+                        <div class="player-controls">
+                            <button id="play-all" class="btn-small">
+                                <i class="fas fa-play"></i> Phát tất cả
+                            </button>
+                            <button id="pause-all" class="btn-small">
+                                <i class="fas fa-pause"></i> Tạm dừng
+                            </button>
+                            <button id="stop-all" class="btn-small">
+                                <i class="fas fa-stop"></i> Dừng hết
+                            </button>
+                        </div>
+                        <div id="audio-parts-list">
+                            <p class="no-audio">Chưa có audio nào được tạo</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Processing Panel -->
+                <section class="processing-panel">
+                    <h2><i class="fas fa-cogs"></i> Xử lý audio</h2>
+                    
+                    <div class="process-steps">
+                        <div class="step active">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Đọc audio từ folder</h4>
+                                <p>Đang tải audio từ folder T1S1...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Cắt audio thành phần</h4>
+                                <p>Chia audio thành các phần ngắn</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Tạo câu hỏi ngẫu nhiên</h4>
+                                <p>Tạo bài test dựa trên các phần audio</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Hoàn thành</h4>
+                                <p>Bài test đã sẵn sàng</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progress-percent">0%</span>
+                            <span id="progress-status">Đang khởi tạo...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="log-container">
+                        <h3><i class="fas fa-clipboard-list"></i> Nhật ký xử lý</h3>
+                        <div id="process-log">
+                            <div class="log-entry">
+                                <span class="log-time">10:00:00</span>
+                                <span class="log-message">Khởi tạo ứng dụng...</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Audio Test Generator &copy; 2023 | Được thiết kế cho audio T1S1.m4a</p>
+            <p class="note">Lưu ý: Ứng dụng mô phỏng quá trình xử lý audio do hạn chế truy cập trực tiếp file từ Google Drive</p>
+        </footer>
+    </div>
+
+    <!-- Audio element for playback -->
+    <audio id="master-audio" controls style="display: none;"></audio>
+    
+    <script src="audio-processor.js"></script>
+    <script src="test-generator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
